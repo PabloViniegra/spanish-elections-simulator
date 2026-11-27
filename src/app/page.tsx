@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FlashToast } from "@/components/feedback/flash-toast";
+import { ElectionNotice } from "@/components/home/election-notice";
 import { DhondtExample } from "@/components/home/dhondt-example";
 import { HomeClosing } from "@/components/home/home-closing";
 import { HomeHero } from "@/components/home/home-hero";
@@ -34,6 +35,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL, inLanguage: "es" }} />
       <SessionSiteHeader current="home" />
       <main id="contenido" className="flex-1">
+        <ElectionNotice />
         <HomeHero actions={<Suspense fallback={<CtaLinks tone="dark" withLogin={false} size="hero" />}><HomeActions /></Suspense>} />
         <SeatContrast />
         <DhondtExample />

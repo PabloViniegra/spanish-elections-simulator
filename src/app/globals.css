@@ -445,6 +445,20 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .digit-roll {
+    animation: digit-roll 320ms var(--ease-snappy) both;
+  }
+}
+
+@keyframes digit-roll {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(0.35em);
+  }
+}
+
 @keyframes tick {
   from {
     opacity: 0;
