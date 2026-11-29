@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useState, useTransition } from "react";
 import { notify } from "@/components/feedback/notify";
+import { baseOptions } from "@/lib/elections/base-options";
 import { loadBase } from "@/lib/elections/load-base";
 import { baselineFor, baselineOf } from "@/lib/scenario/baselines";
 import { rankedBlocs, scenarioBlocs } from "@/lib/scenario/blocs";
@@ -42,7 +43,7 @@ export function useSimulator(initial: SimulatorInitialState) {
   const blocs = scenarioBlocs(valid, base);
   const editBlocs = scenarioBlocs(scenario, base);
   const baseline = baselineFor(base, blocs);
-  const scenarioParam = base.election.id === "2023-07" && valid === baselineOf(base).scenario ? null : encodeScenario(valid);
+  const scenarioParam = base.election.id === baseOptions[0].id && valid === baselineOf(base).scenario ? null : encodeScenario(valid);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [mode, setMode] = useState<InputMode>("national");
   const [code, setCode] = useState("28");

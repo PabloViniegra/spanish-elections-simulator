@@ -3,12 +3,13 @@ import election2016 from "@/data/elections/2016-06.json";
 import election2019a from "@/data/elections/2019-04.json";
 import election2019n from "@/data/elections/2019-11.json";
 import election2023 from "@/data/elections/2023-07.json";
+import election2026 from "@/data/elections/2026-11.json";
 import { apportionSeats } from "@/lib/engine/apportion";
 import { PROVINCE_CODES } from "@/lib/engine/constants";
 import { officialSeatMismatches } from "./official-seats";
 import type { Election } from "./types";
 
-const elections: Election[] = [election2023, election2019n, election2019a, election2016];
+const elections: Election[] = [election2026, election2023, election2019n, election2019a, election2016];
 
 describe.each(elections)("official results $id (NFR-01)", (election) => {
   it("reproduces the official seats in every constituency", () => {

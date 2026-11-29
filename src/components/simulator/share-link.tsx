@@ -38,7 +38,7 @@ export function ShareLink({ brokenLink, copied, onCopy }: ShareLinkProps) {
     <div className="contents">
       {brokenLink && (
         <Notice tone="warning" role="status" className="w-full">
-          El enlace no es válido o es de otra versión. Se muestran los resultados de 2023.
+          El enlace no es válido o es de otra versión. Se muestran los resultados provisionales de 2026.
         </Notice>
       )}
       <button

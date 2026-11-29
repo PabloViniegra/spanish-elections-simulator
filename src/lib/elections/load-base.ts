@@ -3,6 +3,10 @@ import { baseOptions } from "./base-options";
 import type { Bloc, Election } from "./types";
 
 const loaders = {
+  "2026-11": async () => {
+    const [election, blocs] = await Promise.all([import("@/data/elections/2026-11.json"), import("./blocs-2026")]);
+    return { election: election.default, blocs: blocs.blocs2026 };
+  },
   "2023-07": async () => {
     const [election, blocs] = await Promise.all([import("@/data/elections/2023-07.json"), import("./blocs-2023")]);
     return { election: election.default, blocs: blocs.blocs2023 };

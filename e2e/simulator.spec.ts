@@ -11,16 +11,16 @@ const hemicycle = (page: Page) => page.getByRole("img", { name: /^Hemiciclo de 3
 
 test("a national edit moves the seats, and a reset can be undone", async ({ page }) => {
   const pp = page.getByRole("spinbutton", { name: "PP" });
-  await expect(hemicycle(page)).toHaveAccessibleName(/PP 136,/);
+  await expect(hemicycle(page)).toHaveAccessibleName(/PP 132,/);
 
   await pp.fill("40");
   await expect(pp).toHaveValue("40");
-  await expect(page.getByRole("spinbutton", { name: "PSOE" })).not.toHaveValue("31.68");
-  await expect(hemicycle(page)).not.toHaveAccessibleName(/PP 136,/);
+  await expect(page.getByRole("spinbutton", { name: "PSOE" })).not.toHaveValue("28.87");
+  await expect(hemicycle(page)).not.toHaveAccessibleName(/PP 132,/);
 
-  await page.getByRole("button", { name: "Volver a los votos de julio de 2023" }).click();
-  await expect(page.getByText("Escenario restablecido a los votos de julio de 2023.")).toBeVisible();
-  await expect(pp).toHaveValue("33.06");
+  await page.getByRole("button", { name: "Volver a los votos de noviembre de 2026 (provisional)" }).click();
+  await expect(page.getByText("Escenario restablecido a los votos de noviembre de 2026 (provisional).")).toBeVisible();
+  await expect(pp).toHaveValue("32.54");
 
   await page.getByRole("button", { name: "Deshacer" }).click();
   await expect(pp).toHaveValue("40");
@@ -29,7 +29,7 @@ test("a national edit moves the seats, and a reset can be undone", async ({ page
 test("with manual balancing an excess is flagged until it is adjusted", async ({ page }) => {
   await page.getByRole("checkbox", { name: "Ajuste manual" }).check();
   await page.getByRole("spinbutton", { name: "PP" }).fill("40");
-  await expect(page.getByRole("spinbutton", { name: "PSOE" })).toHaveValue("31.68");
+  await expect(page.getByRole("spinbutton", { name: "PSOE" })).toHaveValue("28.87");
   await expect(page.getByText(/^Los porcentajes suman/)).toBeVisible();
 
   await page.getByRole("button", { name: "Ajustar a 100 %" }).click();
@@ -44,8 +44,8 @@ test("changing the base election can be undone", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Volver a los votos de junio de 2016" })).toBeVisible();
 
   await page.getByRole("button", { name: "Deshacer" }).click();
-  await expect(base).toHaveValue(/2023/);
-  await expect(page.getByRole("spinbutton", { name: "PP" })).toHaveValue("33.06");
+  await expect(base).toHaveValue(/2026/);
+  await expect(page.getByRole("spinbutton", { name: "PP" })).toHaveValue("32.54");
 });
 
 test("editing a province fixes it until it goes back to the projection", async ({ page }) => {
@@ -66,25 +66,25 @@ test("editing a province fixes it until it goes back to the projection", async (
 test("blocs can be renamed, added and restored", async ({ page }) => {
   await page.locator("summary").getByText("Editar partidos", { exact: true }).click();
   await page.getByLabel("Nombre de PP").fill("Populares");
-  await expect(page.getByRole("spinbutton", { name: "Populares" })).toHaveValue("33.06");
+  await expect(page.getByRole("spinbutton", { name: "Populares" })).toHaveValue("32.54");
 
   const blocs = page.getByRole("list", { name: "Partidos" }).getByRole("listitem");
   const before = await blocs.count();
   await page.getByRole("button", { name: "Añadir partido" }).click();
   await expect(blocs).toHaveCount(before + 1);
 
-  await page.getByRole("button", { name: "Volver a los partidos de julio de 2023" }).click();
+  await page.getByRole("button", { name: "Volver a los partidos de noviembre de 2026 (provisional)" }).click();
   await expect(blocs).toHaveCount(before);
-  await expect(page.getByRole("spinbutton", { name: "PP" })).toHaveValue("33.06");
+  await expect(page.getByRole("spinbutton", { name: "PP" })).toHaveValue("32.54");
 });
 
 test("the coalition calculator adds up the chosen parties", async ({ page }) => {
   const calculator = page.getByRole("region", { name: "Calculadora de mayorías" });
   // The swatch drawn over each checkbox takes the click, as for a user.
-  await calculator.getByText("PP 136", { exact: true }).click();
-  await calculator.getByText("Vox 33", { exact: true }).click();
-  await expect(calculator.getByRole("checkbox", { name: "Vox 33" })).toBeChecked();
-  await expect(calculator.getByText("169 escaños. Faltan 7 para la mayoría absoluta.")).toBeVisible();
+  await calculator.getByText("PSOE 116", { exact: true }).click();
+  await calculator.getByText("Frente Amplio 10", { exact: true }).click();
+  await expect(calculator.getByRole("checkbox", { name: "Frente Amplio 10" })).toBeChecked();
+  await expect(calculator.getByText("126 escaños. Faltan 50 para la mayoría absoluta.")).toBeVisible();
 });
 
 test("the link to the current scenario is copied", async ({ page, context }) => {

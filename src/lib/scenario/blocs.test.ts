@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { defaultBase } from "@/lib/elections/bases";
+import { baseById } from "@/lib/elections/bases";
 import { seats2026 } from "@/lib/seats-2026";
 import { baselineFor, baselineOf } from "./baselines";
 import { addBloc, candidacyRows, MAX_BLOCS, moveCandidacy, recolourBloc, removeBloc, renameBloc, scenarioBlocs } from "./blocs";
 import { fitsInFull, simulate } from "./simulate";
 
-const base = defaultBase;
+const base = baseById("2023-07")!;
 const scenario = baselineOf(base).scenario;
 // Coalición Canaria, its own bloc by default.
 const CC = "31";

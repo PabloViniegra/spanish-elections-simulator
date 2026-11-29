@@ -6,6 +6,7 @@ import { constituencyVotes } from "./official-seats";
 
 // Official seats of each national party, regional lists and coalitions included.
 const officialSeats = {
+  "2026-11": { pp: 132, psoe: 116, vox: 52, erc: 11, fa: 10, bildu: 7, junts: 5, adelante: 4, compromis: 3, bng: 3, pnv: 3, cc: 2, upn: 2 },
   "2023-07": { pp: 137, psoe: 121, vox: 33, sumar: 31, erc: 7, junts: 7, bildu: 6, pnv: 5, bng: 1, cc: 1, upn: 1 },
   "2019-11": {
     psoe: 120,
@@ -31,7 +32,7 @@ const officialSeats = {
 
 describe("bundled bases (FR-01, R-08)", () => {
   it("defaults to the most recent election", () => {
-    expect(defaultBase.election.id).toBe("2023-07");
+    expect(defaultBase.election.id).toBe("2026-11");
     expect(baseById("2019-04")?.election.id).toBe("2019-04");
     expect(baseById("1977-06")).toBeUndefined();
   });
