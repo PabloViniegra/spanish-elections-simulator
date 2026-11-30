@@ -8,9 +8,14 @@ describe("safeNextPath", () => {
   });
 
   it("falls back for anything else", () => {
-    for (const value of [undefined, "", "https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "/\n/evil.example", "perfil"]) {
+    for (const value of [undefined, "", "https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "/\n/evil.example", "//[", "/\\[", "perfil"]) {
       expect(safeNextPath(value)).toBe("/");
     }
+  });
+
+  it("takes the first entry when a query parameter is repeated", () => {
+    expect(safeNextPath(["/profile", "/simulator"])).toBe("/profile");
+    expect(safeNextPath(["//[", "/profile"])).toBe("/");
   });
 });
 

@@ -24,7 +24,14 @@ export async function consume(key: string, rule: RateRule) {
       retryAfter: sql<number>`ceil(extract(epoch from ${rateLimit.windowStart} + make_interval(secs => ${rule.window}) - now()))::int`,
     });
   // A fresh window is a cheap moment to drop rows idle for longer than any rule.
-  if (row.count === 1) after(() => db.delete(rateLimit).where(lt(rateLimit.windowStart, sql`now() - interval '1 day'`)));
+  if (row.count === 1) {
+    after(() =>
+      db
+        .delete(rateLimit)
+        .where(lt(rateLimit.windowStart, sql`now() - interval '1 day'`))
+        .catch((error) => console.error("Rate-limit cleanup failed", error)),
+    );
+  }
   const allowed = row.count <= rule.max;
   return { allowed, retryAfter: allowed ? null : Math.max(row.retryAfter, 1) };
 }

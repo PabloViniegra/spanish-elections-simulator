@@ -8,7 +8,7 @@ import { leadsToSimulator, safeNextPath, withNext } from "@/lib/auth/next-path";
 export const metadata: Metadata = { title: "Crear cuenta" };
 
 type RegisterPageProps = {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 };
 
 export default async function RegisterPage({ searchParams }: RegisterPageProps) {

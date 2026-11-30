@@ -151,6 +151,13 @@ describe("importNewCsv", () => {
     expect(wrong.ok ? [] : wrong.issues[0].message).toBe("Este partido nunca se ha presentado aquí; deja la celda vacía.");
   });
 
+  it("flags unclosed quotes in the header instead of missing parties", () => {
+    expect(importNewCsv('codigo_ine;provincia;"PNV;blancos;nulos;votos_emitidos\n', catalog, known, "2023")).toEqual({
+      ok: false,
+      issues: [{ line: 1, message: "Unas comillas se abren y no se cierran." }],
+    });
+  });
+
   it("offers an empty template with the parties given", () => {
     expect(newCsvTemplate(catalog).split("\r\n").slice(0, 2)).toEqual(["﻿codigo_ine;provincia;PNV;PP;blancos;nulos;votos_emitidos", "01;Araba/Álava;;;;;"]);
   });

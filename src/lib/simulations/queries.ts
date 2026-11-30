@@ -73,3 +73,8 @@ export const updateOwnedSimulation: UpdateOwned = async (userId, id, values) => 
     .returning({ id: simulation.id });
   return updated.length > 0;
 };
+
+export async function deleteOwnedSimulation(userId: string, id: string) {
+  const deleted = await db.delete(simulation).where(owned(userId, id)).returning({ id: simulation.id });
+  return deleted.length > 0;
+}

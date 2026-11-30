@@ -37,11 +37,16 @@ export async function saveBuiltDraft(simulationId: string, scenario: string, rev
   const session = await getSession();
   const input = z.tuple([id, json, z.int().nonnegative()]).safeParse([simulationId, scenario, revision]);
   if (!input.success) return { error: INVALID_BUILT };
-  const blocked = session ? await firstBlocked(autosaveLimits(session.user.id), consume) : null;
-  if (blocked !== null) return { error: tooManyAttempts(blocked) };
-  // No revalidation: it would re-render the wizard with every save and could
-  // overtake a navigation away from it. The profile is dynamic anyway.
-  return saveBuiltDraftAs(session?.user.id, input.data[0], input.data[1], updateOwnedBuilt, builderReference, input.data[2]);
+  try {
+    const blocked = session ? await firstBlocked(autosaveLimits(session.user.id), consume) : null;
+    if (blocked !== null) return { error: tooManyAttempts(blocked) };
+    // No revalidation: it would re-render the wizard with every save and could
+    // overtake a navigation away from it. The profile is dynamic anyway.
+    return await saveBuiltDraftAs(session?.user.id, input.data[0], input.data[1], updateOwnedBuilt, builderReference, input.data[2]);
+  } catch (error) {
+    if (error instanceof Error) return serverFailure(error);
+    throw error;
+  }
 }
 
 // The short link id of a complete built election the user owns, or null. The

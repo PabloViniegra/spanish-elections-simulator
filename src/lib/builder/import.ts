@@ -84,18 +84,17 @@ function checkHeader(columns: readonly string[], expected: readonly string[]): I
   return issues;
 }
 
-// Every constituency of the file, or every reason it cannot replace the
-// votes of the scenario. Nothing is guessed: a file with one issue imports
-// nothing.
-export function importCsv(text: string, scenario: BuiltScenario, reference: BuilderReference, censusYear: string): ImportResult {
-  const opened = opening(text);
-  if ("issue" in opened) return { ok: false, issues: [opened.issue] };
-  const { body, separator } = opened;
-  const clashes = clashingNames(scenario.parties);
-  if (clashes.length > 0) return { ok: false, issues: [{ message: `Más de una columna se llamaría ${clashes.map((name) => `«${name}»`).join(", ")}. Quita uno de esos partidos de tu lista para poder importar.` }] };
+type ParsedRecords = ReturnType<typeof parseCsv>["records"];
 
-  const { records, unclosed } = parseCsv(body, separator);
-  if (unclosed) return { ok: false, issues: [{ line: unclosed, message: "Unas comillas se abren y no se cierran." }] };
+function parseOpening(text: string): { records: ParsedRecords } | { issues: ImportIssue[] } {
+  const opened = opening(text);
+  if ("issue" in opened) return { issues: [opened.issue] };
+  const { records, unclosed } = parseCsv(opened.body, opened.separator);
+  if (unclosed) return { issues: [{ line: unclosed, message: "Unas comillas se abren y no se cierran." }] };
+  return { records };
+}
+
+function importRecords(records: ParsedRecords, scenario: BuiltScenario, reference: BuilderReference, censusYear: string): ImportResult {
   const [head, ...rows] = records;
   const columns = head.fields.map((field) => field.trim());
   const headerIssues = checkHeader(columns, header(scenario.parties));
@@ -173,16 +172,26 @@ export function importCsv(text: string, scenario: BuiltScenario, reference: Buil
   return issues.length > 0 ? { ok: false, issues } : { ok: true, provinces: imported };
 }
 
+// Every constituency of the file, or every reason it cannot replace the
+// votes of the scenario. Nothing is guessed: a file with one issue imports
+// nothing.
+export function importCsv(text: string, scenario: BuiltScenario, reference: BuilderReference, censusYear: string): ImportResult {
+  const parsed = parseOpening(text);
+  if ("issues" in parsed) return { ok: false, issues: parsed.issues };
+  const clashes = clashingNames(scenario.parties);
+  if (clashes.length > 0) return { ok: false, issues: [{ message: `Más de una columna se llamaría ${clashes.map((name) => `«${name}»`).join(", ")}. Quita uno de esos partidos de tu lista para poder importar.` }] };
+  return importRecords(parsed.records, scenario, reference, censusYear);
+}
+
 // A new election from a file alone: each party column must be the exact
 // acronym of a catalogue party, which joins the list in the order of the
 // columns. The rows are then checked as for any list.
 export function importNewCsv(text: string, catalog: readonly CatalogParty[], reference: BuilderReference, censusYear: string): NewImportResult {
-  const opened = opening(text);
-  if ("issue" in opened) return { ok: false, issues: [opened.issue] };
-  const { body, separator } = opened;
+  const parsed = parseOpening(text);
+  if ("issues" in parsed) return { ok: false, issues: parsed.issues };
 
   const fixed: readonly string[] = Object.values(COLUMNS);
-  const columns = (parseCsv(body, separator).records[0]?.fields ?? []).map((field) => field.trim());
+  const columns = (parsed.records[0]?.fields ?? []).map((field) => field.trim());
   const named = [...new Set(columns.filter((column) => column !== "" && !fixed.includes(column)))];
   const byAcronym = new Map(catalog.map((party) => [party.acronym.trim(), party]));
   const issues: ImportIssue[] = named
@@ -193,6 +202,6 @@ export function importNewCsv(text: string, catalog: readonly CatalogParty[], ref
   if (issues.length > 0) return { ok: false, issues };
 
   const parties = named.reduce<BuiltParty[]>((list, column) => addCatalogParty(list, byAcronym.get(column)!), []);
-  const result = importCsv(text, { schemaVersion: 1, seatTable: "2026", parties, provinces: {} }, reference, censusYear);
+  const result = importRecords(parsed.records, { schemaVersion: 1, seatTable: "2026", parties, provinces: {} }, reference, censusYear);
   return result.ok ? { ...result, parties } : result;
 }

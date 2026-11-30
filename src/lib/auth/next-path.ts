@@ -1,9 +1,10 @@
 // Where to go after signing in: only paths on this site, so a crafted link
 // cannot send the user elsewhere.
-export function safeNextPath(value: string | undefined) {
-  if (!value?.startsWith("/")) return "/";
+export function safeNextPath(value: string | string[] | undefined) {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  if (!candidate?.startsWith("/")) return "/";
   // URL parsing drops tabs and newlines and turns "\\" into "/", as browsers do.
-  return new URL(value, "http://site.invalid").origin === "http://site.invalid" ? value : "/";
+  return URL.parse(candidate, "http://site.invalid")?.origin === "http://site.invalid" ? candidate : "/";
 }
 
 // `path` carrying `next` along, unless it is the default.

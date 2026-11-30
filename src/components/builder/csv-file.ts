@@ -1,4 +1,5 @@
 import { IMPORT_MAX_BYTES } from "@/lib/builder/import";
+import { downloadBlob } from "@/lib/download-blob";
 
 export type CsvFile = { name: string; text: string } | { name: string; refused: string };
 
@@ -9,10 +10,5 @@ export async function readCsvFile(file: File): Promise<CsvFile> {
 }
 
 export function downloadCsv(text: string, name: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url));
+  downloadBlob(new Blob([text], { type: "text/csv;charset=utf-8" }), name);
 }

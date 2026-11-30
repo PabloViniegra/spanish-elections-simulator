@@ -6,12 +6,8 @@ import type { Bloc } from "@/lib/elections/types";
 import { provinces } from "@/lib/provinces";
 import { provinceWinners } from "@/lib/scenario/province-winners";
 import { PROVINCE_INPUTS_ID } from "./ids";
-import { CITY_CODES, ProvinceMap } from "./province-map";
-import { ProvinceSeats } from "./province-seats";
-import { ProvinceTable } from "./province-table";
-import { ProvinceMapInteraction } from "./province-map-interaction";
-
-const provinceCount = (count: number) => (count === 1 ? "1 provincia" : `${count} provincias`);
+import { CITY_CODES } from "./province-map";
+import { provinceCount, ProvinceMapSection } from "./province-map-section";
 
 type ProvinceMapContainerProps = {
   blocs: readonly Bloc[];
@@ -59,65 +55,44 @@ export function ProvinceMapContainer({ blocs, results, stale, selected, lockedCo
   };
 
   return (
-    <section aria-labelledby="province-map-title" className="flex flex-col gap-3">
-      <h2 id="province-map-title" className="text-tagline">
-        Más escaños por provincia
-      </h2>
-      {stale && (
-        <p className="text-caption">
-          <strong className="font-semibold">Último reparto válido.</strong>{" "}
-          <span className="text-ink-muted-80">El mapa se actualiza cuando los porcentajes vuelven a caber en el 100 %.</span>
-        </p>
-      )}
-      <div className={`flex flex-col gap-3 ${stale ? "grayscale" : ""}`}>
-        <ul aria-label="Provincias donde cada partido saca más escaños" className="flex flex-wrap gap-x-4 gap-y-1 text-caption">
-          {led.map(({ bloc, count }) => (
-            <li key={bloc.id} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-full" style={{ backgroundColor: bloc.colour }} />
-              {bloc.name} <span className="text-ink-muted-80">· {provinceCount(count)}</span>
-            </li>
-          ))}
-          {ties > 0 && (
-            <li className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-[repeating-linear-gradient(45deg,var(--color-ink-muted-48)_0_1px,var(--color-canvas-parchment)_1px_3px)] ring-1 ring-ink-muted-48" />
-              Empate <span className="text-ink-muted-80">· {provinceCount(ties)}</span>
-            </li>
-          )}
-        </ul>
-        <ProvinceMapInteraction province={hovered} onMouseChange={setMouse} hint={onPick ? (hovered?.code === selected ? null : "Haz clic para editar esta provincia.") : "Haz clic para ver su reparto D’Hondt."}>
-          <ProvinceMap
-            leaders={new Map(rows.map((row) => [row.code, row.leaders]))}
-            active={active}
-            selected={selected}
-            lockedCodes={new Set(lockedCodes)}
-            label={`Mapa del partido con más escaños en cada provincia: ${summary}.`}
-            onActive={setActive}
-            onPick={onPick}
-            onDetail={onDetail}
-          />
-        </ProvinceMapInteraction>
-        <p className="max-w-prose text-caption text-ink-muted-80">
-          Las rayas grises marcan un empate en escaños; el reparto de cada provincia dice entre quiénes. El tamaño no refleja los escaños: {largest.name} elige {largest.deputies} y {smallest.name},{" "}
-          {smallest.deputies}.{lockedCodes.length > 0 && " El candado marca las provincias fijadas a mano."}
-        </p>
-        <ProvinceSeats
-          province={rows.find((row) => row.code === shown) ?? null}
-          editing={shown !== null && shown === selected}
-          onEdit={edit}
-          onDetail={() => shown && onDetail(shown)}
-        />
-        <ProvinceTable
-          rows={rows}
-          lockedCodes={lockedCodes}
-          onEdit={
-            onPick &&
-            ((code) => {
-              onPick(code);
-              edit();
-            })
-          }
-        />
-      </div>
-    </section>
+    <ProvinceMapSection
+      stale={stale}
+      led={led}
+      ties={ties}
+      largest={largest}
+      smallest={smallest}
+      hasLocks={lockedCodes.length > 0}
+      interaction={{
+        province: hovered,
+        onMouseChange: setMouse,
+        hint: onPick ? (hovered?.code === selected ? null : "Haz clic para editar esta provincia.") : "Haz clic para ver su reparto D’Hondt.",
+      }}
+      map={{
+        leaders: new Map(rows.map((row) => [row.code, row.leaders])),
+        active,
+        selected,
+        lockedCodes: new Set(lockedCodes),
+        label: `Mapa del partido con más escaños en cada provincia: ${summary}.`,
+        onActive: setActive,
+        onPick,
+        onDetail,
+      }}
+      seats={{
+        province: rows.find((row) => row.code === shown) ?? null,
+        editing: shown !== null && shown === selected,
+        onEdit: edit,
+        onDetail: () => shown && onDetail(shown),
+      }}
+      table={{
+        rows,
+        lockedCodes,
+        onEdit:
+          onPick &&
+          ((code) => {
+            onPick(code);
+            edit();
+          }),
+      }}
+    />
   );
 }

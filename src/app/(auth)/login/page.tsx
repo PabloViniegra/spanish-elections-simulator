@@ -10,7 +10,7 @@ import { leadsToSimulator, safeNextPath, withNext } from "@/lib/auth/next-path";
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
 type LoginPageProps = {
-  searchParams: Promise<{ verified?: string; reset?: string; error?: string; next?: string }>;
+  searchParams: Promise<{ verified?: string; reset?: string; error?: string; next?: string | string[] }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
